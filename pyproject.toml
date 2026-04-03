@@ -4,13 +4,39 @@ version = "0.1.0"
 description = "A 33-day deep learning journey from first principles"
 requires-python = ">=3.10"
 
+# ── What you need RIGHT NOW ───────────────────────────────────────────────────
+# Add to this list as we progress through the plan.
 dependencies = [
-    # ── Core ──────────────────────────────────────────────────────────
-    "torch>=2.2.0",
-    "torchvision>=0.17.0",
-    "numpy>=1.26.0",
+    "torch>=2.2.0",   # Day 01: verify gradients against PyTorch
+]
 
-    # ── HuggingFace ecosystem (Week 3+) ───────────────────────────────
+# ── Install these when we get there ──────────────────────────────────────────
+[project.optional-dependencies]
+
+# uv sync --extra week1  (Day 06 onwards — plotting loss curves)
+week1 = [
+    "numpy>=1.26.0",
+    "matplotlib>=3.8.0",
+    "tqdm>=4.66.0",
+]
+
+# uv sync --extra week2  (Day 09 — Triton kernels; Day 13 — experiment tracking)
+week2 = [
+    "numpy>=1.26.0",
+    "matplotlib>=3.8.0",
+    "tqdm>=4.66.0",
+    "wandb>=0.16.0",
+    "einops>=0.7.0",
+    "triton>=2.3.0",    # Linux + NVIDIA GPU only (use on Kaggle)
+]
+
+# uv sync --extra week3  (Day 15 — HuggingFace ecosystem)
+week3 = [
+    "numpy>=1.26.0",
+    "matplotlib>=3.8.0",
+    "tqdm>=4.66.0",
+    "wandb>=0.16.0",
+    "einops>=0.7.0",
     "transformers>=4.40.0",
     "datasets>=2.18.0",
     "tokenizers>=0.19.0",
@@ -18,37 +44,22 @@ dependencies = [
     "accelerate>=0.29.0",
     "trl>=0.8.0",
     "huggingface-hub>=0.22.0",
-
-    # ── Experiment tracking ───────────────────────────────────────────
-    "wandb>=0.16.0",
-
-    # ── Notebooks & viz ───────────────────────────────────────────────
-    "jupyter>=1.0.0",
-    "ipykernel>=6.29.0",
-    "matplotlib>=3.8.0",
-    "einops>=0.7.0",
-    "tqdm>=4.66.0",
-    "rich>=13.7.0",
 ]
 
-[project.optional-dependencies]
-# Install on Kaggle/Colab for GPU training days (Day 14, 23, 28, 30)
-gpu = [
-    "triton>=2.3.0",      # CUDA kernel days (Linux + NVIDIA GPU only)
-    "flash-attn>=2.5.0",  # optional: compare against FlashAttention reference
-]
-
-# Dev tooling
+# uv sync --extra dev  (anytime — linting, testing, debugging)
 dev = [
     "pytest>=8.0.0",
     "ruff>=0.4.0",
-    "black>=24.0.0",
     "ipdb>=0.13.0",
 ]
 
+# uv sync --extra notebook  (if you prefer Jupyter over .py files)
+notebook = [
+    "jupyter>=1.0.0",
+    "ipykernel>=6.29.0",
+]
+
 [tool.uv]
-# CPU-only torch for local development (no 2GB CUDA download).
-# On Kaggle/Colab the environment already has CUDA torch — skip uv there.
 index-strategy = "unsafe-best-match"
 
 [[tool.uv.index]]
@@ -58,14 +69,13 @@ explicit = true
 
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
-torchvision = { index = "pytorch-cpu" }
 
 [tool.ruff]
 line-length = 100
 target-version = "py310"
 
 [tool.ruff.lint]
-select = ["E", "F", "I"]   # pycodestyle, pyflakes, isort
+select = ["E", "F", "I"]
 
 [tool.pytest.ini_options]
 testpaths = ["week1", "week2", "week3", "week4"]
