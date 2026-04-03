@@ -1,4 +1,4 @@
-# ML Engineer Prep — 33-Day Learning Journey
+# deep-roots — A 33-Day Deep Learning Journey from First Principles
 
 A structured 33-day curriculum to build the hands-on skills required for a production ML engineering role. Everything is implemented from scratch where it matters, and with real tools where it counts.
 
