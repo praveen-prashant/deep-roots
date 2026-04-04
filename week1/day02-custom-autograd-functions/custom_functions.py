@@ -141,7 +141,10 @@ class CustomSigmoid(torch.autograd.Function):
 class CustomLayerNorm(torch.autograd.Function):
 
     @staticmethod
-    def forward(ctx, x, gamma, beta, eps=1e-5):
+    def forward(ctx, x, gamma, beta):
+        # eps is hardcoded — not a forward argument, so backward
+        # only needs to return 3 gradients (one per input: x, gamma, beta)
+        eps = 1e-5
         N = x.shape[-1]                                  # feature dim size
         mean = x.mean(-1, keepdim=True)
         var  = x.var(-1, keepdim=True, unbiased=False)
@@ -171,10 +174,8 @@ class CustomLayerNorm(torch.autograd.Function):
             - x_hat * (grad_scaled * x_hat).sum(-1, keepdim=True)
         )
 
-        # forward signature: (ctx, x, gamma, beta, eps)
-        # return one gradient per non-ctx argument, in the same order
-        # eps is not a tensor, so return None for it
-        return dL_dx, dL_dgamma, dL_dbeta, None
+        # one return value per forward input: x, gamma, beta
+        return dL_dx, dL_dgamma, dL_dbeta
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -189,8 +190,8 @@ def custom_relu(x):
 def custom_sigmoid(x):
     return CustomSigmoid.apply(x)
 
-def custom_layernorm(x, gamma, beta, eps=1e-5):
-    return CustomLayerNorm.apply(x, gamma, beta, eps)
+def custom_layernorm(x, gamma, beta):
+    return CustomLayerNorm.apply(x, gamma, beta)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
