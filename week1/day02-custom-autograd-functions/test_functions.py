@@ -92,7 +92,7 @@ def test_gradcheck_explanation():
     """
     print("\n── What gradcheck does (manual demo) ──")
 
-    x   = torch.tensor([[1.0, -0.5]], requires_grad=True)
+    x   = torch.tensor([[1.0, -0.5]], dtype=torch.float64, requires_grad=True)
     eps = 1e-4
 
     # Analytical gradient via our backward
