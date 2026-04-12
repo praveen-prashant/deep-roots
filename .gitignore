@@ -40,6 +40,9 @@ Thumbs.db
 # Excel temp files
 ~$*.xlsx
 
+# Lock files
+*.lock
+
 # Secrets
 .env
 secrets.json
