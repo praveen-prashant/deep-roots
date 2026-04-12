@@ -44,6 +44,26 @@ Every PyTorch training loop — no matter how fancy — is always these four ope
 
 `nn.Module` adds a *parameter registry* — a way to collect all those tensors so you can iterate over them, call `zero_grad()` on all of them at once, and pass them to an optimiser. Day 03's `MLP.parameters()` returning a plain Python list is exactly that registry, unabstracted.
 
+### W and b vs gamma and beta — Parameters Are Not All the Same
+
+`LinearLayer` has two parameters: `W` (weight matrix) and `b` (bias). These are **different in kind** from LayerNorm's `gamma` and `beta`, even though all four are trained by the optimiser.
+
+`W` is `(out_features, in_features)` — a matrix that **mixes** input features together via `x @ W.T`. This is where the network learns relationships between features. `b` is a per-output offset that shifts the output regardless of input.
+
+`gamma` and `beta` (from Day 2's `CustomLayerNorm`) are `(features,)` vectors that **don't mix** — they scale and shift each feature independently after normalisation. They restore expressive power that the normalisation step removed.
+
+In a transformer block this distinction is visible:
+```
+input
+  → LayerNorm          (gamma, beta — stabilise)
+  → MultiHeadAttention (W_q, W_k, W_v, W_o — compute)
+  → LayerNorm          (gamma, beta — stabilise)
+  → MLP                (W1, b1, W2, b2 — compute)
+  → output
+```
+
+All are "parameters" in PyTorch's sense — `requires_grad=True`, updated by the optimiser. But `W` does the heavy lifting; `gamma`/`beta` do the housekeeping.
+
 ### Kaiming Initialisation
 
 If you initialise weights from a standard normal (`std=1`), the variance of activations grows or shrinks with each layer depending on the fan-in. After 10 layers, you either get exploding or vanishing values before training even starts.

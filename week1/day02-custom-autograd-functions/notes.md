@@ -50,6 +50,27 @@ A subtlety: save what's cheapest for backward to use. For Sigmoid, saving the *o
 
 `torch.autograd.gradcheck` verifies a backward implementation by comparing your analytical gradient against a numerical gradient computed via finite differences: `(f(x + eps) - f(x - eps)) / (2 * eps)`. If they match within tolerance, your backward is correct. Two requirements: inputs must be `float64` (float32 lacks the precision for finite differences to be reliable), and all inputs that receive gradients must have `requires_grad=True`. LayerNorm needs looser tolerances (`atol=1e-4`) because the backward involves more numerical operations.
 
+### LayerNorm Parameters: gamma and beta
+
+LayerNorm has two learnable parameters — `gamma` (scale) and `beta` (shift) — both vectors of size `(features,)`. They are **not** the same as a linear layer's `W` and `b`.
+
+The distinction matters:
+
+| | `W` / `b` (Linear) | `gamma` / `beta` (LayerNorm) |
+|---|---|---|
+| Shape | `W: (out, in)`, `b: (out,)` | Both `(features,)` |
+| Operation | Matrix multiply — **mixes** features | Element-wise multiply/add — **no mixing** |
+| Purpose | Transform representation | Restore scale/shift after normalisation |
+| Init | Kaiming (W), zeros (b) | ones (gamma), zeros (beta) |
+
+**Why normalise then rescale?** Normalisation (`x_hat = (x - mean) / std`) forces stable gradients during training. But it also destroys any scale the network learned. `gamma` and `beta` give the model freedom to undo the normalisation if that's optimal — so you get gradient stability without constraining expressive power.
+
+**In a transformer**, both appear in sequence:
+```
+x → LayerNorm(gamma, beta) → Attention(W_q, W_k, W_v, W_o) → LayerNorm → MLP(W1, b1, W2, b2) → ...
+```
+Linear layers do the computation; LayerNorm stabilises the signal between them. All of `W`, `b`, `gamma`, `beta` are parameters updated by the optimiser — they just play different roles.
+
 ### Gradient Checkpointing
 
 Normal training keeps all intermediate activations in memory during the forward pass so backward can use them — memory grows O(depth). `torch.utils.checkpoint.checkpoint` trades memory for compute: it discards activations during forward and recomputes them on-the-fly during backward. Result: ~sqrt(N) peak memory at the cost of ~33% more compute (one extra forward pass per checkpointed block). Used in Week 2 when pre-training GPT where memory is the bottleneck.
@@ -99,7 +120,9 @@ def backward(ctx, grad_output):
 
 - How does PyTorch's own LayerNorm backward differ from this implementation — does it use a fused CUDA kernel?
 - When writing a Triton kernel (Day 09), do you still subclass `torch.autograd.Function` to define backward, or does Triton handle that differently?
-- Gradient checkpointing recomputes activations — does it also rerun dropout with a different random mask, or does PyTorch handle that?
+- Gradient checkpointing recomputes activations — does it also rerun dropout with a different random mask, or does PyTorch handle that? *(answered in quiz: PyTorch saves/restores RNG state)*
+- What exactly does `.apply()` do internally — how does it create and attach the `grad_fn` node to the output tensor?
+- If `eps` is added as a forward argument but backward returns the wrong number of gradients, does PyTorch raise immediately or only on the backward call?
 
 ---
 
