@@ -208,6 +208,14 @@ MLP training:
 
 ---
 
+## Questions for Later
+
+- `p.grad = 0.0` vs `p.grad.zero_()` — why does in-place mutation matter for tensors but not Python floats? How does PyTorch track tensor identity internally?
+- Dead neurons: if Kaiming init keeps pre-activations positive early, what happens later in training when weights drift negative? Is there a fix beyond init?
+- PyTorch graph nodes represent whole operations not elements — how does `MmBackward0` know the shapes of its gradient outputs without storing the full input tensors?
+
+---
+
 ## Resources Used
 
 - [micrograd](https://github.com/karpathy/micrograd) — Karpathy's original
