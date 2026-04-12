@@ -29,7 +29,11 @@ Quiz the user on the concepts from a given day of the deep-roots curriculum.
    - For each question include: the question text, the user's exact answer, and the feedback/explanation given.
    - End with a summary table: question number, one-line description, result (✅ / ⚠️ Partial / ❌), and a brief note.
    - Add a "To revisit:" line listing concepts that were wrong or needed explanation.
-   - Do NOT add quiz results to notes.md — quiz.md is the dedicated record.
+   - Do NOT add the full quiz transcript to notes.md — quiz.md is the dedicated record.
+
+8. Update the `## Questions for Later` section in `notes.md` for the day:
+   - Append any new "To revisit" items from the quiz that aren't already listed.
+   - Do not remove existing questions — only add.
 
 ## Usage
 
