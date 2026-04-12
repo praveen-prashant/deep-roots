@@ -13,15 +13,21 @@ _One sentence: what was the goal for today?_
 
 ---
 
+## Connection to Previous Day
+
+_One or two sentences on how today builds on or contrasts with yesterday._
+
+---
+
 ## What I Built / Did
 
-_Bullet points of concrete things produced (code, notebooks, diagrams, written summaries)._
+_Checkboxes — tick as you go._
 
--
--
--
+- [ ]
+- [ ]
+- [ ]
 
-**Link to notebook/code:** [file or Colab link]
+**File:** `filename.py`
 
 ---
 
@@ -37,7 +43,7 @@ _Explain each concept in your own words — as if teaching someone else. This is
 
 ---
 
-## Code Snippet (most important thing I wrote today)
+## Code Snippet — _brief description_
 
 ```python
 # paste the single most important piece of code from today
