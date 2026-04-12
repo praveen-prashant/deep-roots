@@ -36,8 +36,8 @@ Each day folder contains a `notes.md` with objectives, what was built, key learn
 
 | Day | Topic | Deliverable | Status |
 |-----|-------|-------------|--------|
-| [01](week1/day01-autograd/) | Tensors & Autograd Internals | micrograd-style autograd engine | ⬜ |
-| [02](week1/day02-custom-autograd-functions/) | Custom Autograd Functions | 3 custom Functions with gradcheck | ⬜ |
+| [01](week1/day01-autograd/) | Tensors & Autograd Internals | micrograd-style autograd engine | ✅ |
+| [02](week1/day02-custom-autograd-functions/) | Custom Autograd Functions | 3 custom Functions with gradcheck | ✅ |
 | [03](week1/day03-mlp-from-scratch/) | MLP from Raw Tensors | MLP + Adam from scratch, trained | ⬜ |
 | [04](week1/day04-attention-mechanism/) | Multi-Head Attention from Scratch | MHA class, causal mask, tested | ⬜ |
 | [05](week1/day05-gpt-transformer/) | Full GPT Transformer from Scratch | Complete GPT class ~200 lines | ⬜ |
